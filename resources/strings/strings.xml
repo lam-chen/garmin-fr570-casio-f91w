@@ -1,0 +1,18 @@
+<strings>
+    <string id="AppName">Casio F-91W</string>
+
+    <string id="ThemeTitle">Edition / Colorway</string>
+    <string id="ThemeClassic">F-91W-1 Classic Blue</string>
+    <string id="ThemeGold">F-91WG-9 Classic Gold</string>
+    <string id="ThemeGreen">F-91W-3 Classic Green</string>
+    <string id="ThemeBacklight">F-91W-1 Green LED Glow</string>
+
+    <string id="ShowSecondsTitle">Show Seconds</string>
+    <string id="ShowGhostTitle">LCD Ghost Segments</string>
+    <string id="ShowIndicatorsTitle">Alarm &amp; Chime Icons</string>
+    <string id="ShowGarminStatsTitle">Subtle Garmin Stats (Battery / HR / Steps)</string>
+
+    <string id="AodStyleTitle">Always-On Display Color</string>
+    <string id="AodGreen">Retro LCD Green</string>
+    <string id="AodGray">Minimal Dim Gray</string>
+</strings>

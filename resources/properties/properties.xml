@@ -1,0 +1,8 @@
+<properties>
+    <property id="theme" type="number">0</property>
+    <property id="showSeconds" type="boolean">true</property>
+    <property id="showGhostSegments" type="boolean">true</property>
+    <property id="showIndicators" type="boolean">true</property>
+    <property id="showGarminStats" type="boolean">false</property>
+    <property id="aodStyle" type="number">0</property>
+</properties>

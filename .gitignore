@@ -1,0 +1,16 @@
+# Build outputs
+bin/
+*.prg
+*.iq
+*.mir
+
+# Developer signing keys (NEVER commit!)
+*.der
+*.pem
+developer_key*
+
+# IDE / OS
+.vscode/
+.DS_Store
+__pycache__/
+*.pyc

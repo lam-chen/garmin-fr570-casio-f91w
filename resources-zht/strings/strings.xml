@@ -1,0 +1,18 @@
+<strings>
+    <string id="AppName">Casio F-91W</string>
+
+    <string id="ThemeTitle">錶面款式</string>
+    <string id="ThemeClassic">F-91W-1 經典藍框</string>
+    <string id="ThemeGold">F-91WG-9 經典金框</string>
+    <string id="ThemeGreen">F-91W-3 經典綠框</string>
+    <string id="ThemeBacklight">F-91W-1 綠色 LED 背光</string>
+
+    <string id="ShowSecondsTitle">顯示秒數</string>
+    <string id="ShowGhostTitle">LCD 暗格殘影效果</string>
+    <string id="ShowIndicatorsTitle">鬧鐘與整點報時圖示</string>
+    <string id="ShowGarminStatsTitle">外框低調 Garmin 數據（電量 / 心率 / 步數）</string>
+
+    <string id="AodStyleTitle">Always-On Display 休眠配色</string>
+    <string id="AodGreen">復古 LCD 綠</string>
+    <string id="AodGray">極簡暗灰</string>
+</strings>

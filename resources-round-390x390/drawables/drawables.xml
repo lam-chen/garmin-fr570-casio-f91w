@@ -1,0 +1,5 @@
+<drawables>
+    <bitmap id="FaceplateClassic" filename="faceplate_classic.png" dithering="none" />
+    <bitmap id="FaceplateGold" filename="faceplate_gold.png" dithering="none" />
+    <bitmap id="FaceplateGreen" filename="faceplate_green.png" dithering="none" />
+</drawables>
