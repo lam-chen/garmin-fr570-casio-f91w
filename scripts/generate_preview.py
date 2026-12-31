@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """
-Generate an interactive 1:1 Casio F-91W Garmin Forerunner 570 preview
-(preview/index.html) and a static showcase screenshot (docs/preview.png)
-using the exact same faceplate PNGs and LCD segment geometry as the
-Monkey C implementation.
+Generate a tactile, studio-grade interactive 1:1 preview workbench
+(preview/index.html) and static 4-way showcase (docs/preview.png) for the
+Garmin Forerunner 570 Casio F-91W watch face.
 """
 
 import base64
@@ -28,64 +27,83 @@ def build_interactive_html() -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Garmin Forerunner 570 — Casio F-91W Watch Face Preview</title>
+<title>Casio F-91W · Garmin Forerunner 570</title>
 <style>
   :root {{
-    --bg: #0c0e12;
-    --panel: #151921;
-    --border: #262c38;
-    --text: #e9edf4;
-    --muted: #8b95a7;
-    --accent: #2274d8;
+    --bg: #0a0c10;
+    --surface: #12161e;
+    --surface-raised: #1a202c;
+    --line: rgba(255, 255, 255, 0.09);
+    --text: #edf1f7;
+    --muted: #939eb0;
+    --accent: #1d6fd8;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
   }}
   * {{ box-sizing: border-box; margin: 0; padding: 0; }}
   body {{
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
-    background: radial-gradient(circle at 50% 0%, #171d29 0%, var(--bg) 70%);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+    font-variant-numeric: tabular-nums;
+    background: radial-gradient(circle at 50% 12%, #171e2b 0%, var(--bg) 68%);
     color: var(--text);
     min-height: 100vh;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 24px 16px;
-    gap: 22px;
+    padding: 20px 16px 28px;
+    gap: 20px;
   }}
-  .header {{
+
+  .topbar {{
     text-align: center;
   }}
-  .header h1 {{
+  .topbar h1 {{
     font-size: 20px;
     font-weight: 700;
-    letter-spacing: 0.4px;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
   }}
-  .header p {{
+  .topbar p {{
     font-size: 13px;
     color: var(--muted);
     margin-top: 4px;
   }}
+
+  /* Realistic Garmin Forerunner 570 anodized aluminum housing */
   .watch-stage {{
     position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
+    padding: 6px 0;
   }}
-  /* Realistic Garmin Forerunner 570 aluminum bezel housing */
   .fr570-case {{
     position: relative;
     padding: 18px;
     border-radius: 50%;
-    background: linear-gradient(145deg, #323740 0%, #181b21 48%, #0d0f13 100%);
+    background: conic-gradient(
+      from 215deg,
+      #1b1f26 0deg,
+      #3d4450 55deg,
+      #1d2128 130deg,
+      #101318 220deg,
+      #2e343e 305deg,
+      #1b1f26 360deg
+    );
     box-shadow:
-      0 26px 60px rgba(0, 0, 0, 0.72),
-      inset 0 2px 3px rgba(255, 255, 255, 0.18),
-      inset 0 -3px 6px rgba(0, 0, 0, 0.7);
+      0 28px 64px rgba(0, 0, 0, 0.78),
+      0 4px 14px rgba(0, 0, 0, 0.55),
+      inset 0 1.5px 2px rgba(255, 255, 255, 0.24),
+      inset 0 -2px 5px rgba(0, 0, 0, 0.75);
   }}
   .fr570-bezel {{
-    padding: 8px;
+    position: relative;
+    padding: 9px;
     border-radius: 50%;
-    background: #060709;
-    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.08);
+    background: radial-gradient(circle at 30% 25%, #16191f 0%, #060709 65%);
+    box-shadow:
+      inset 0 0 0 1.5px rgba(255, 255, 255, 0.08),
+      inset 0 3px 10px rgba(0, 0, 0, 0.9);
   }}
   .screen-wrap {{
     position: relative;
@@ -94,102 +112,217 @@ def build_interactive_html() -> str:
     background: #000;
     line-height: 0;
   }}
+  /* Delicate curved Gorilla Glass rim specular reflection */
+  .screen-wrap::after {{
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    pointer-events: none;
+    background: radial-gradient(
+      115% 95% at 24% 14%,
+      rgba(255, 255, 255, 0.07) 0%,
+      rgba(255, 255, 255, 0.015) 36%,
+      rgba(255, 255, 255, 0) 60%
+    );
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+  }}
   canvas {{
     display: block;
     border-radius: 50%;
+    max-width: 76vw;
+    max-height: 76vw;
   }}
-  /* Subtle Garmin 5-button lugs */
-  .btn {{
+
+  /* Garmin 5-button tactile pushers */
+  .pusher {{
     position: absolute;
     width: 7px;
-    height: 28px;
-    background: linear-gradient(90deg, #3d434e, #1f232b);
+    height: 30px;
+    background: linear-gradient(90deg, #474f5c, #1e232b);
     border-radius: 3px;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.6);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
   }}
-  .btn.tl {{ left: -5px; top: 26%; transform: rotate(-28deg); }}
-  .btn.ml {{ left: -7px; top: 47%; }}
-  .btn.bl {{ left: -5px; top: 68%; transform: rotate(28deg); }}
-  .btn.tr {{ right: -5px; top: 28%; transform: rotate(28deg); background: linear-gradient(90deg, #2274d8, #154b91); }}
-  .btn.br {{ right: -5px; top: 66%; transform: rotate(-28deg); }}
+  .pusher.tl {{ left: -5px; top: 25%; transform: rotate(-28deg); }}
+  .pusher.ml {{ left: -7px; top: 46%; }}
+  .pusher.bl {{ left: -5px; top: 67%; transform: rotate(28deg); }}
+  .pusher.tr {{
+    right: -5px;
+    top: 27%;
+    transform: rotate(28deg);
+    background: linear-gradient(90deg, #2a83f2, #154e98);
+  }}
+  .pusher.br {{ right: -5px; top: 66%; transform: rotate(-28deg); }}
 
-  .controls {{
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 14px 16px;
+  /* Clean workbench control rail (segmented controls + toggle switches) */
+  .workbench {{
+    width: 100%;
+    max-width: 520px;
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: column;
+    gap: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+  }}
+
+  .seg-row {{
+    display: flex;
     gap: 10px;
-    justify-content: center;
-    max-width: 560px;
-    width: 100%;
-  }}
-  .group {{
-    display: flex;
-    gap: 6px;
     flex-wrap: wrap;
-    justify-content: center;
-    width: 100%;
+    align-items: center;
+    justify-content: space-between;
   }}
-  button {{
-    background: #1e2430;
-    color: var(--text);
-    border: 1px solid #303848;
-    border-radius: 8px;
-    padding: 7px 12px;
-    font-size: 12.5px;
-    font-weight: 600;
+
+  .segmented {{
+    display: inline-flex;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 3px;
+    gap: 2px;
+  }}
+  .segmented.editions {{
+    flex: 1 1 320px;
+  }}
+  .segmented label {{
+    flex: 1;
+    position: relative;
     cursor: pointer;
-    transition: all 0.15s ease;
+    text-align: center;
   }}
-  button:hover {{
-    border-color: #4f607d;
-    background: #252c3b;
+  .segmented input {{
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
   }}
-  button.active {{
+  .segmented span {{
+    display: block;
+    padding: 7px 10px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    white-space: nowrap;
+    transition: background-color 180ms var(--ease), color 180ms var(--ease);
+  }}
+  .segmented input:checked + span {{
     background: var(--accent);
-    border-color: #4c95ef;
     color: #fff;
+  }}
+  .segmented label:hover span {{
+    color: var(--text);
+  }}
+
+  .switches {{
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 18px;
+  }}
+  .switch-item {{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    color: var(--text);
+    cursor: pointer;
+    user-select: none;
+    padding: 4px 0;
+  }}
+  .switch-item input {{
+    appearance: none;
+    -webkit-appearance: none;
+    width: 38px;
+    height: 22px;
+    border-radius: 999px;
+    background: var(--surface-raised);
+    border: 1px solid var(--line);
+    position: relative;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 180ms var(--ease), border-color 180ms var(--ease);
+  }}
+  .switch-item input::after {{
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #d5dce6;
+    transition: transform 180ms var(--ease), background-color 180ms var(--ease);
+  }}
+  .switch-item input:checked {{
+    background: var(--accent);
+    border-color: rgba(255, 255, 255, 0.22);
+  }}
+  .switch-item input:checked::after {{
+    transform: translateX(16px);
+    background: #fff;
+  }}
+
+  @media (max-width: 440px) {{
+    .switches {{ grid-template-columns: 1fr; }}
+  }}
+  @media (prefers-reduced-motion: reduce) {{
+    *, *::after {{ transition: none !important; }}
   }}
 </style>
 </head>
 <body>
-  <div class="header">
+  <header class="topbar">
     <h1>Casio F-91W · Garmin Forerunner 570</h1>
-    <p id="meta">47mm (454×454 AMOLED) · 1:1 Monkey C LCD Renderer</p>
-  </div>
+    <p id="meta">47mm (454×454 AMOLED) · 1:1 Monkey C 實物光學預覽</p>
+  </header>
 
-  <div class="watch-stage">
+  <main class="watch-stage">
     <div class="fr570-case">
-      <div class="btn tl"></div>
-      <div class="btn ml"></div>
-      <div class="btn bl"></div>
-      <div class="btn tr"></div>
-      <div class="btn br"></div>
+      <div class="pusher tl"></div>
+      <div class="pusher ml"></div>
+      <div class="pusher bl"></div>
+      <div class="pusher tr"></div>
+      <div class="pusher br"></div>
       <div class="fr570-bezel">
         <div class="screen-wrap">
           <canvas id="watch" width="454" height="454" style="width:340px;height:340px;"></canvas>
         </div>
       </div>
     </div>
-  </div>
+  </main>
 
-  <div class="controls">
-    <div class="group" id="themeGroup">
-      <button data-theme="0" class="active">F-91W-1 經典藍</button>
-      <button data-theme="1">F-91WG-9 經典金</button>
-      <button data-theme="2">F-91W-3 經典綠</button>
-      <button data-theme="3">LED 綠背光</button>
+  <section class="workbench" aria-label="Watch face controls">
+    <div class="seg-row">
+      <div class="segmented editions" role="radiogroup" aria-label="Edition">
+        <label><input type="radio" name="theme" value="0" checked><span>經典藍</span></label>
+        <label><input type="radio" name="theme" value="1"><span>經典金</span></label>
+        <label><input type="radio" name="theme" value="2"><span>經典綠</span></label>
+        <label><input type="radio" name="theme" value="3"><span>LED 背光</span></label>
+      </div>
+      <div class="segmented" role="radiogroup" aria-label="Watch size">
+        <label><input type="radio" name="size" value="454" checked><span>47mm</span></label>
+        <label><input type="radio" name="size" value="390"><span>42mm</span></label>
+      </div>
     </div>
-    <div class="group">
-      <button id="btnSize">47mm (454px)</button>
-      <button id="btnAod">AOD 休眠模式: 關</button>
-      <button id="btnGhost" class="active">LCD 殘影: 開</button>
-      <button id="btnStats" class="active">步數/天氣/心率: 開</button>
-      <button id="btn24h" class="active">24H</button>
+
+    <div class="switches">
+      <label class="switch-item">
+        <span>步數 / 天氣 / 心率</span>
+        <input type="checkbox" id="swStats" checked>
+      </label>
+      <label class="switch-item">
+        <span>LCD 暗格殘影</span>
+        <input type="checkbox" id="swGhost" checked>
+      </label>
+      <label class="switch-item">
+        <span>AOD 休眠模式</span>
+        <input type="checkbox" id="swAod">
+      </label>
+      <label class="switch-item">
+        <span>24 小時制</span>
+        <input type="checkbox" id="sw24h" checked>
+      </label>
     </div>
-  </div>
+  </section>
 
 <script>
 const FACEPLATES = {{
@@ -214,11 +347,9 @@ const state = {{
   ghost: true,
   stats: true,
   is24h: true,
-  showSeconds: true,
   fixedTime: null,
 }};
 
-// Allow static screenshot mode via URL params (?theme=0&aod=1&time=10:58:50)
 const params = new URLSearchParams(location.search);
 if (params.has("theme")) state.theme = parseInt(params.get("theme"), 10) || 0;
 if (params.has("aod")) state.aod = params.get("aod") === "1";
@@ -229,7 +360,6 @@ if (params.has("time")) {{
 }}
 
 const LCD_X = 0.148, LCD_Y = 0.342, LCD_W = 0.704, LCD_H = 0.348;
-
 const DIGIT_MASKS = [0x3F, 0x06, 0x5B, 0x4F, 0x66, 0x6D, 0x7D, 0x27, 0x7F, 0x6F];
 
 const CHAR_S = (1<<0)|(1<<5)|(1<<6)|(1<<7)|(1<<2)|(1<<3);
@@ -244,13 +374,8 @@ const CHAR_F = (1<<0)|(1<<5)|(1<<4)|(1<<6)|(1<<7);
 const CHAR_R = (1<<0)|(1<<5)|(1<<4)|(1<<1)|(1<<6)|(1<<7)|(1<<13);
 const CHAR_A = (1<<0)|(1<<1)|(1<<2)|(1<<4)|(1<<5)|(1<<6)|(1<<7);
 const DOW_MAP = [
-  [CHAR_S, CHAR_U], // 0: SU
-  [CHAR_M, CHAR_O], // 1: MO
-  [CHAR_T, CHAR_U], // 2: TU
-  [CHAR_W, CHAR_E], // 3: WE
-  [CHAR_T, CHAR_H], // 4: TH
-  [CHAR_F, CHAR_R], // 5: FR
-  [CHAR_S, CHAR_A], // 6: SA
+  [CHAR_S, CHAR_U], [CHAR_M, CHAR_O], [CHAR_T, CHAR_U], [CHAR_W, CHAR_E],
+  [CHAR_T, CHAR_H], [CHAR_F, CHAR_R], [CHAR_S, CHAR_A],
 ];
 
 const canvas = document.getElementById("watch");
@@ -269,7 +394,6 @@ function drawSevenSegMask(mask, x, y, w, h, thickRatio) {{
   const g = Math.max(1.0, t * 0.16);
   const midY = y + h * 0.5;
   const ht = t * 0.5;
-
   if (mask & 0x01) fillPoly([[x+g,y],[x+w-g,y],[x+w-t-g,y+t],[x+t+g,y+t]]);
   if (mask & 0x02) fillPoly([[x+w,y+g],[x+w,midY-g],[x+w-ht,midY-g],[x+w-t,midY-ht-g],[x+w-t,y+t+g]]);
   if (mask & 0x04) fillPoly([[x+w-ht,midY+g],[x+w,midY+g],[x+w,y+h-g],[x+w-t,y+h-t-g],[x+w-t,midY+ht+g]]);
@@ -435,11 +559,11 @@ function draw() {{
 
   const lx = w * LCD_X, ly = h * LCD_Y, lw = w * LCD_W, lh = h * LCD_H;
 
-  let ink = "#141814", ghost = "#9CA792", shadow = "#8E9984";
-  if (state.theme === 1) {{ ink = "#171612"; ghost = "#AEAA8B"; shadow = "#9E9A7D"; }}
-  else if (state.theme === 2) {{ ink = "#131814"; ghost = "#9AA790"; shadow = "#8C9983"; }}
+  let ink = "#131712", ghost = "#A1AB94", shadow = "#919B84";
+  if (state.theme === 1) {{ ink = "#161510"; ghost = "#B0AB8C"; shadow = "#9F9A7C"; }}
+  else if (state.theme === 2) {{ ink = "#121712"; ghost = "#9DA992"; shadow = "#8D9982"; }}
   else if (state.theme === 3) {{
-    ink = "#0A2210"; ghost = "#3AC258"; shadow = "#2FA94B";
+    ink = "#09200E"; ghost = "#3AC258"; shadow = "#2EA649";
     const r = lw * 0.017;
     const cols = ["#3EC95C", "#48D466", "#54DF72", "#62E97E", "#72F28C", "#84FA9B"];
     const wids = [1.00, 0.78, 0.58, 0.40, 0.25, 0.13];
@@ -459,16 +583,13 @@ function draw() {{
   else if (isPm) drawModeBadge("PM", innerX, topRowY + topRowH * 0.56, topRowH * 0.38, ink);
 
   if (state.stats) {{
-    // Hybrid mode: Daily steps in crisp Casio micro 7-segment LCD ink inside top-row gap
     const stepDigits = [8, 4, 2, 0];
     const count = stepDigits.length;
     const dW = innerW * 0.036, dH = topRowH * 0.62, dGap = innerW * 0.011;
     const totalW = count * dW + (count - 1) * dGap;
-    const zoneLeft = innerX + innerW * 0.165, zoneW = innerW * 0.270;
+    const zoneLeft = innerX + innerW * 0.175, zoneW = innerW * 0.260;
     const startX = zoneLeft + (zoneW - totalW) * 0.5;
-    const startY = topRowY + topRowH * 0.34;
-    ctx.fillStyle = ink;
-    ctx.fillRect(startX, topRowY + topRowH * 0.12, totalW, 1.5);
+    const startY = topRowY + topRowH * 0.30;
     for (let i = 0; i < count; i++) {{
       drawDigit(stepDigits[i], startX + i * (dW + dGap), startY, dW, dH, 0.22, ink, ink, shadow, false);
     }}
@@ -513,58 +634,33 @@ function draw() {{
   }}
 }}
 
-// Controls wiring
-document.querySelectorAll("#themeGroup button").forEach(btn => {{
-  btn.addEventListener("click", () => {{
-    state.theme = parseInt(btn.dataset.theme, 10);
+// Wire segmented radios & toggle switches
+document.querySelectorAll('input[name="theme"]').forEach(el => {{
+  el.addEventListener("change", () => {{
+    state.theme = parseInt(el.value, 10);
     state.aod = false;
-    document.querySelectorAll("#themeGroup button").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
-    document.getElementById("btnAod").classList.remove("active");
-    document.getElementById("btnAod").textContent = "AOD 休眠模式: 關";
+    document.getElementById("swAod").checked = false;
     draw();
   }});
 }});
 
-document.getElementById("btnSize").addEventListener("click", (e) => {{
-  state.size = state.size === 454 ? 390 : 454;
-  canvas.width = state.size;
-  canvas.height = state.size;
-  canvas.style.width = state.size === 454 ? "340px" : "296px";
-  canvas.style.height = state.size === 454 ? "340px" : "296px";
-  e.target.textContent = state.size === 454 ? "47mm (454px)" : "42mm (390px)";
-  document.getElementById("meta").textContent =
-    `${{state.size === 454 ? "47mm (454×454" : "42mm (390×390"}} AMOLED) · 1:1 Monkey C LCD Renderer`;
-  draw();
+document.querySelectorAll('input[name="size"]').forEach(el => {{
+  el.addEventListener("change", () => {{
+    state.size = parseInt(el.value, 10);
+    canvas.width = state.size;
+    canvas.height = state.size;
+    canvas.style.width = state.size === 454 ? "340px" : "296px";
+    canvas.style.height = state.size === 454 ? "340px" : "296px";
+    document.getElementById("meta").textContent =
+      `${{state.size === 454 ? "47mm (454×454" : "42mm (390×390"}} AMOLED) · 1:1 Monkey C 實物光學預覽`;
+    draw();
+  }});
 }});
 
-document.getElementById("btnAod").addEventListener("click", (e) => {{
-  state.aod = !state.aod;
-  e.target.classList.toggle("active", state.aod);
-  e.target.textContent = state.aod ? "AOD 休眠模式: 開" : "AOD 休眠模式: 關";
-  draw();
-}});
-
-document.getElementById("btnGhost").addEventListener("click", (e) => {{
-  state.ghost = !state.ghost;
-  e.target.classList.toggle("active", state.ghost);
-  e.target.textContent = state.ghost ? "LCD 殘影: 開" : "LCD 殘影: 關";
-  draw();
-}});
-
-document.getElementById("btnStats").addEventListener("click", (e) => {{
-  state.stats = !state.stats;
-  e.target.classList.toggle("active", state.stats);
-  e.target.textContent = state.stats ? "步數/天氣/心率: 開" : "步數/天氣/心率: 關";
-  draw();
-}});
-
-document.getElementById("btn24h").addEventListener("click", (e) => {{
-  state.is24h = !state.is24h;
-  e.target.classList.toggle("active", state.is24h);
-  e.target.textContent = state.is24h ? "24H" : "12H";
-  draw();
-}});
+document.getElementById("swStats").addEventListener("change", (e) => {{ state.stats = e.target.checked; draw(); }});
+document.getElementById("swGhost").addEventListener("change", (e) => {{ state.ghost = e.target.checked; draw(); }});
+document.getElementById("swAod").addEventListener("change", (e) => {{ state.aod = e.target.checked; draw(); }});
+document.getElementById("sw24h").addEventListener("change", (e) => {{ state.is24h = e.target.checked; draw(); }});
 
 if (!state.fixedTime) {{
   setInterval(draw, 250);
@@ -576,7 +672,7 @@ if (!state.fixedTime) {{
 
 
 def render_static_showcase(preview_html: Path, out_png: Path):
-    """Render 4 watch variants into a clean 2x2 showcase PNG for README."""
+    """Render 4 watch variants into a clean horizontal showcase PNG for README."""
     out_png.parent.mkdir(parents=True, exist_ok=True)
     shots = [
         ("classic", "theme=0&time=10:58:50"),
@@ -593,19 +689,17 @@ def render_static_showcase(preview_html: Path, out_png: Path):
             "--disable-gpu",
             "--no-sandbox",
             "--hide-scrollbars",
-            "--window-size=480,580",
+            "--window-size=480,620",
             f"--screenshot={tmp}",
             f"file://{preview_html}?{query}",
         ]
         subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         img = Image.open(tmp).convert("RGB")
-        # Crop cleanly around the full FR570 watch bezel
-        tile = img.crop((20, 88, 460, 528))
+        tile = img.crop((20, 74, 460, 514))
         tiles.append(tile)
         tmp.unlink()
 
-    # Compose 4-across horizontal banner (1760x440)
-    banner = Image.new("RGB", (440 * 4, 440), (12, 14, 18))
+    banner = Image.new("RGB", (440 * 4, 440), (10, 12, 16))
     for i, t in enumerate(tiles):
         banner.paste(t, (i * 440, 0))
     banner.save(out_png, format="PNG", optimize=True)
@@ -615,8 +709,7 @@ def render_static_showcase(preview_html: Path, out_png: Path):
 def main():
     preview_path = REPO_ROOT / "preview" / "index.html"
     preview_path.parent.mkdir(parents=True, exist_ok=True)
-    html = build_interactive_html()
-    preview_path.write_text(html, encoding="utf-8")
+    preview_path.write_text(build_interactive_html(), encoding="utf-8")
     print(f"Generated {preview_path.relative_to(REPO_ROOT)}")
 
     render_static_showcase(preview_path, REPO_ROOT / "docs" / "preview.png")

@@ -47,26 +47,26 @@ module F91WTheme {
             aodStyle = readNumber("aodStyle", AOD_GREEN);
 
             if (theme == THEME_GOLD) {
-                inkColor = 0x171612;
-                ghostColor = 0xAEAA8B;
-                shadowColor = 0x9E9A7D;
+                inkColor = 0x161510;
+                ghostColor = 0xB0AB8C;
+                shadowColor = 0x9F9A7C;
                 isBacklight = false;
             } else if (theme == THEME_GREEN) {
-                inkColor = 0x131814;
-                ghostColor = 0x9AA790;
-                shadowColor = 0x8C9983;
+                inkColor = 0x121712;
+                ghostColor = 0x9DA992;
+                shadowColor = 0x8D9982;
                 isBacklight = false;
             } else if (theme == THEME_BACKLIGHT) {
                 // Classic Casio green LED backlight look
-                inkColor = 0x0A2210;
+                inkColor = 0x09200E;
                 ghostColor = 0x3AC258;
-                shadowColor = 0x2FA94B;
+                shadowColor = 0x2EA649;
                 isBacklight = true;
             } else {
-                // Classic F-91W-1
-                inkColor = 0x141814;
-                ghostColor = 0x9CA792;
-                shadowColor = 0x8E9984;
+                // Classic F-91W-1 olive-silver TN LCD optics
+                inkColor = 0x131712;
+                ghostColor = 0xA1AB94;
+                shadowColor = 0x919B84;
                 isBacklight = false;
             }
 

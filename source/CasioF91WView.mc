@@ -334,15 +334,11 @@ class CasioF91WView extends WatchUi.WatchFace {
         var dGap = innerW * 0.011f;
         var totalW = count * dW + (count - 1) * dGap;
 
-        // Center within the natural top-row gap [0.165 .. 0.435]
-        var zoneLeft = innerX + innerW * 0.165f;
-        var zoneW = innerW * 0.270f;
+        // Center within the natural top-row gap [0.175 .. 0.435], baseline-aligned with 24H & weekday
+        var zoneLeft = innerX + innerW * 0.175f;
+        var zoneW = innerW * 0.260f;
         var startX = zoneLeft + (zoneW - totalW) * 0.5f;
-        var startY = topRowY + topRowH * 0.34f;
-
-        // Subtle tiny footstep/counter underline accent above steps
-        dc.setColor(ink, Graphics.COLOR_TRANSPARENT);
-        dc.fillRectangle(startX, topRowY + topRowH * 0.12f, totalW, 1.5f);
+        var startY = topRowY + topRowH * 0.30f;
 
         for (var i = 0; i < count; i++) {
             var digit = digits[count - 1 - i];
