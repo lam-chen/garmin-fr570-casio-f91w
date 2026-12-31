@@ -10,7 +10,7 @@
     <string id="ShowSecondsTitle">Show Seconds</string>
     <string id="ShowGhostTitle">LCD Ghost Segments</string>
     <string id="ShowIndicatorsTitle">Alarm &amp; Chime Icons</string>
-    <string id="ShowGarminStatsTitle">Subtle Garmin Stats (Battery / HR / Steps)</string>
+    <string id="ShowGarminStatsTitle">Steps (LCD) + Weather / HR / Battery</string>
 
     <string id="AodStyleTitle">Always-On Display Color</string>
     <string id="AodGreen">Retro LCD Green</string>

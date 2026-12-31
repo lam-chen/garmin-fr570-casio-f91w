@@ -24,7 +24,7 @@ module F91WTheme {
         public var showSeconds as Boolean = true;
         public var showGhostSegments as Boolean = true;
         public var showIndicators as Boolean = true;
-        public var showGarminStats as Boolean = false;
+        public var showGarminStats as Boolean = true;
         public var aodStyle as Number = AOD_GREEN;
 
         // Derived LCD colors for active mode
@@ -43,7 +43,7 @@ module F91WTheme {
             showSeconds = readBoolean("showSeconds", true);
             showGhostSegments = readBoolean("showGhostSegments", true);
             showIndicators = readBoolean("showIndicators", true);
-            showGarminStats = readBoolean("showGarminStats", false);
+            showGarminStats = readBoolean("showGarminStats", true);
             aodStyle = readNumber("aodStyle", AOD_GREEN);
 
             if (theme == THEME_GOLD) {

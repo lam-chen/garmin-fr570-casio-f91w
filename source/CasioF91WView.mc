@@ -2,10 +2,12 @@ import Toybox.Activity;
 import Toybox.ActivityMonitor;
 import Toybox.Graphics;
 import Toybox.Lang;
+import Toybox.Math;
 import Toybox.System;
 import Toybox.Time;
 import Toybox.Time.Gregorian;
 import Toybox.WatchUi;
+import Toybox.Weather;
 
 //! Main WatchFace view for Casio F-91W on Garmin Forerunner 570 (42mm & 47mm AMOLED).
 class CasioF91WView extends WatchUi.WatchFace {
@@ -102,12 +104,12 @@ class CasioF91WView extends WatchUi.WatchFace {
             drawLedBacklightLcd(dc, lx, ly, lw, lh);
         }
 
-        // 4. Draw authentic Casio Module 593 LCD contents
+        // 4. Draw authentic Casio Module 593 LCD contents (including optional in-LCD steps)
         drawLcdDisplay(dc, lx, ly, lw, lh, now, devSettings);
 
-        // 5. Optional subtle Garmin stats in the black margin outside the F-91W bezel
+        // 5. Subtle outer-bezel Garmin telemetry (Weather top, HR + Battery bottom)
         if (_config.showGarminStats) {
-            drawSubtleGarminStats(dc, w, h);
+            drawSubtleBezelTelemetry(dc, w, h, devSettings);
         }
     }
 
@@ -151,7 +153,7 @@ class CasioF91WView extends WatchUi.WatchFace {
         var shadow = _config.shadowColor;
         var showGhost = _config.showGhostSegments;
 
-        // ---------------- TOP ROW: Indicators + Weekday + Date ----------------
+        // ---------------- TOP ROW: Indicators + [Steps] + Weekday + Date ----------------
         var topRowH = innerH * 0.30f;
         var topRowY = innerY;
 
@@ -203,11 +205,17 @@ class CasioF91WView extends WatchUi.WatchFace {
             );
         }
 
+        // Hybrid mode: Daily Steps rendered in crisp Casio micro 7-segment LCD ink
+        // inside the natural top-row gap between 24H/PM and the weekday.
+        if (_config.showGarminStats) {
+            drawLcdSteps(dc, innerX, topRowY, innerW, topRowH, ink, shadow);
+        }
+
         // Day of Week (2-letter 14-segment LCD: SU, MO, TU, WE, TH, FR, SA)
-        var wdCharW = innerW * 0.088f;
+        var wdCharW = _config.showGarminStats ? (innerW * 0.084f) : (innerW * 0.088f);
         var wdCharH = topRowH * 0.92f;
-        var wdGap = innerW * 0.022f;
-        var wdX = innerX + innerW * 0.40f;
+        var wdGap = innerW * 0.020f;
+        var wdX = _config.showGarminStats ? (innerX + innerW * 0.465f) : (innerX + innerW * 0.40f);
         var wdY = topRowY + topRowH * 0.04f;
         var dow = (now.day_of_week instanceof Number) ? (now.day_of_week as Number) : 1;
 
@@ -289,6 +297,71 @@ class CasioF91WView extends WatchUi.WatchFace {
         }
     }
 
+    //! Draw daily step count as crisp Casio micro 7-segment digits inside the LCD top row.
+    private function drawLcdSteps(
+        dc as Dc,
+        innerX as Float,
+        topRowY as Float,
+        innerW as Float,
+        topRowH as Float,
+        ink as Number,
+        shadow as Number
+    ) as Void {
+        var steps = 0;
+        var monInfo = ActivityMonitor.getInfo();
+        if (monInfo != null && monInfo.steps != null) {
+            steps = monInfo.steps;
+        }
+        if (steps > 99999) {
+            steps = 99999;
+        }
+
+        // Convert to digit array (1..5 digits)
+        var digits as Array<Number> = [];
+        if (steps == 0) {
+            digits.add(0);
+        } else {
+            var tmp = steps;
+            while (tmp > 0) {
+                digits.add(tmp % 10);
+                tmp = tmp / 10;
+            }
+        }
+
+        var count = digits.size();
+        var dW = innerW * 0.036f;
+        var dH = topRowH * 0.62f;
+        var dGap = innerW * 0.011f;
+        var totalW = count * dW + (count - 1) * dGap;
+
+        // Center within the natural top-row gap [0.165 .. 0.435]
+        var zoneLeft = innerX + innerW * 0.165f;
+        var zoneW = innerW * 0.270f;
+        var startX = zoneLeft + (zoneW - totalW) * 0.5f;
+        var startY = topRowY + topRowH * 0.34f;
+
+        // Subtle tiny footstep/counter underline accent above steps
+        dc.setColor(ink, Graphics.COLOR_TRANSPARENT);
+        dc.fillRectangle(startX, topRowY + topRowH * 0.12f, totalW, 1.5f);
+
+        for (var i = 0; i < count; i++) {
+            var digit = digits[count - 1 - i];
+            F91WSegments.drawDigit(
+                dc,
+                digit,
+                startX + i * (dW + dGap),
+                startY,
+                dW,
+                dH,
+                0.22f,
+                ink,
+                ink,
+                shadow,
+                false
+            );
+        }
+    }
+
     //! AMOLED Always-On Display (burn-in safe: <6% lit pixels, shifts every minute).
     private function drawAodMode(
         dc as Dc,
@@ -343,44 +416,141 @@ class CasioF91WView extends WatchUi.WatchFace {
         F91WSegments.drawDigit(dc, mOnes, x, startY, digitW, digitH, 0.11f, col, col, -1, false);
     }
 
-    //! Optional ultra-subtle Garmin telemetry placed in the pure-black outer margin
-    //! above & below the F-91W octagon so the Casio dial itself stays 100% pure.
-    private function drawSubtleGarminStats(dc as Dc, w as Float, h as Float) as Void {
+    //! Subtle retro-muted telemetry in the pure-black outer margin above & below the octagon:
+    //! Top:    Retro Weather abbreviation + temperature (e.g. "SUN 24°")
+    //! Bottom: Heart Rate + Battery (e.g. "HR 64  ·  BAT 86%")
+    private function drawSubtleBezelTelemetry(
+        dc as Dc,
+        w as Float,
+        h as Float,
+        devSettings as System.DeviceSettings
+    ) as Void {
         var cx = w * 0.5f;
-        var stats = System.getSystemStats();
-        var battPct = stats.battery.toNumber();
-
         dc.setColor(0x6E7680, Graphics.COLOR_TRANSPARENT);
+
+        // Top black arc: Weather (retro abbreviation + temperature)
+        var weatherStr = formatWeatherString(devSettings);
         dc.drawText(
             cx,
-            h * 0.068f,
+            h * 0.078f,
             Graphics.FONT_XTINY,
-            "BAT " + battPct.format("%d") + "%",
+            weatherStr,
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER
         );
 
-        var bottomParts = "";
+        // Bottom black arc: Heart Rate + Battery
+        var hr = readHeartRate();
+        var hrStr = (hr != null) ? ("HR " + hr.format("%d")) : "HR --";
+        var battPct = System.getSystemStats().battery.toNumber();
+        var bottomStr = hrStr + "  ·  BAT " + battPct.format("%d") + "%";
+
+        dc.drawText(
+            cx,
+            h * 0.922f,
+            Graphics.FONT_XTINY,
+            bottomStr,
+            Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER
+        );
+    }
+
+    //! Read current heart rate with automatic fallback to recent HeartRateHistory.
+    private function readHeartRate() as Number? {
         var actInfo = Activity.getActivityInfo();
         if (actInfo != null && actInfo.currentHeartRate != null) {
-            bottomParts = "HR " + actInfo.currentHeartRate.format("%d");
+            return actInfo.currentHeartRate;
         }
-
-        var monInfo = ActivityMonitor.getInfo();
-        if (monInfo != null && monInfo.steps != null) {
-            if (bottomParts.length() > 0) {
-                bottomParts += "  ·  ";
+        if (ActivityMonitor has :getHeartRateHistory) {
+            var hrIter = ActivityMonitor.getHeartRateHistory(1, true);
+            var sample = hrIter.next();
+            if (sample != null && sample.heartRate != ActivityMonitor.INVALID_HR_SAMPLE) {
+                return sample.heartRate;
             }
-            bottomParts += monInfo.steps.format("%d") + " STP";
+        }
+        return null;
+    }
+
+    //! Format Garmin Weather conditions into retro Casio abbreviation + temperature.
+    private function formatWeatherString(devSettings as System.DeviceSettings) as String {
+        if (!(Toybox has :Weather)) {
+            return "--°";
+        }
+        var cond = Weather.getCurrentConditions();
+        if (cond == null || cond.temperature == null) {
+            return "--°";
         }
 
-        if (bottomParts.length() > 0) {
-            dc.drawText(
-                cx,
-                h * 0.928f,
-                Graphics.FONT_XTINY,
-                bottomParts,
-                Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER
-            );
+        var temp = cond.temperature;
+        if (devSettings.temperatureUnits == System.UNIT_STATUTE) {
+            temp = Math.round(temp * 9.0f / 5.0f + 32.0f).toNumber();
+        } else {
+            temp = Math.round(temp).toNumber();
         }
+
+        var code = weatherConditionCode(cond.condition);
+        if (code.length() > 0) {
+            return code + " " + temp.format("%d") + "°";
+        }
+        return temp.format("%d") + "°";
+    }
+
+    private function weatherConditionCode(c as Number?) as String {
+        if (c == null) {
+            return "";
+        }
+        if (c == Weather.CONDITION_CLEAR ||
+            c == Weather.CONDITION_FAIR ||
+            c == Weather.CONDITION_MOSTLY_CLEAR ||
+            c == Weather.CONDITION_PARTLY_CLEAR) {
+            return "SUN";
+        }
+        if (c == Weather.CONDITION_PARTLY_CLOUDY ||
+            c == Weather.CONDITION_MOSTLY_CLOUDY ||
+            c == Weather.CONDITION_CLOUDY ||
+            c == Weather.CONDITION_CLOUDY_CHANCE_OF_RAIN) {
+            return "CLD";
+        }
+        if (c == Weather.CONDITION_RAIN ||
+            c == Weather.CONDITION_LIGHT_RAIN ||
+            c == Weather.CONDITION_HEAVY_RAIN ||
+            c == Weather.CONDITION_SHOWERS ||
+            c == Weather.CONDITION_LIGHT_SHOWERS ||
+            c == Weather.CONDITION_HEAVY_SHOWERS ||
+            c == Weather.CONDITION_SCATTERED_SHOWERS ||
+            c == Weather.CONDITION_CHANCE_OF_SHOWERS ||
+            c == Weather.CONDITION_DRIZZLE) {
+            return "RN";
+        }
+        if (c == Weather.CONDITION_THUNDERSTORMS ||
+            c == Weather.CONDITION_SCATTERED_THUNDERSTORMS ||
+            c == Weather.CONDITION_CHANCE_OF_THUNDERSTORMS ||
+            c == Weather.CONDITION_TROPICAL_STORM ||
+            c == Weather.CONDITION_HURRICANE ||
+            c == Weather.CONDITION_SQUALL ||
+            c == Weather.CONDITION_TORNADO) {
+            return "STM";
+        }
+        if (c == Weather.CONDITION_SNOW ||
+            c == Weather.CONDITION_LIGHT_SNOW ||
+            c == Weather.CONDITION_HEAVY_SNOW ||
+            c == Weather.CONDITION_WINTRY_MIX ||
+            c == Weather.CONDITION_HAIL ||
+            c == Weather.CONDITION_SLEET ||
+            c == Weather.CONDITION_FREEZING_RAIN ||
+            c == Weather.CONDITION_ICE) {
+            return "SNW";
+        }
+        if (c == Weather.CONDITION_FOG ||
+            c == Weather.CONDITION_MIST ||
+            c == Weather.CONDITION_HAZY ||
+            c == Weather.CONDITION_HAZE ||
+            c == Weather.CONDITION_SMOKE ||
+            c == Weather.CONDITION_DUST ||
+            c == Weather.CONDITION_SAND) {
+            return "FOG";
+        }
+        if (c == Weather.CONDITION_WINDY) {
+            return "WND";
+        }
+        return "";
     }
 }

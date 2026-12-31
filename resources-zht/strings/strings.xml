@@ -10,7 +10,7 @@
     <string id="ShowSecondsTitle">顯示秒數</string>
     <string id="ShowGhostTitle">LCD 暗格殘影效果</string>
     <string id="ShowIndicatorsTitle">鬧鐘與整點報時圖示</string>
-    <string id="ShowGarminStatsTitle">外框低調 Garmin 數據（電量 / 心率 / 步數）</string>
+    <string id="ShowGarminStatsTitle">步數（LCD 內）+ 天氣 / 心率 / 電量（外框）</string>
 
     <string id="AodStyleTitle">Always-On Display 休眠配色</string>
     <string id="AodGreen">復古 LCD 綠</string>

@@ -161,7 +161,7 @@
       <button id="btnSize">47mm (454px)</button>
       <button id="btnAod">AOD 休眠模式: 關</button>
       <button id="btnGhost" class="active">LCD 殘影: 開</button>
-      <button id="btnStats">Garmin 數據: 關</button>
+      <button id="btnStats" class="active">步數/天氣/心率: 開</button>
       <button id="btn24h" class="active">24H</button>
     </div>
   </div>
@@ -187,7 +187,7 @@ const state = {
   size: 454,
   aod: false,
   ghost: true,
-  stats: false,
+  stats: true,
   is24h: true,
   showSeconds: true,
   fixedTime: null,
@@ -433,10 +433,28 @@ function draw() {
   if (state.is24h) drawModeBadge("24H", innerX, topRowY + topRowH * 0.56, topRowH * 0.38, ink);
   else if (isPm) drawModeBadge("PM", innerX, topRowY + topRowH * 0.56, topRowH * 0.38, ink);
 
+  if (state.stats) {
+    // Hybrid mode: Daily steps in crisp Casio micro 7-segment LCD ink inside top-row gap
+    const stepDigits = [8, 4, 2, 0];
+    const count = stepDigits.length;
+    const dW = innerW * 0.036, dH = topRowH * 0.62, dGap = innerW * 0.011;
+    const totalW = count * dW + (count - 1) * dGap;
+    const zoneLeft = innerX + innerW * 0.165, zoneW = innerW * 0.270;
+    const startX = zoneLeft + (zoneW - totalW) * 0.5;
+    const startY = topRowY + topRowH * 0.34;
+    ctx.fillStyle = ink;
+    ctx.fillRect(startX, topRowY + topRowH * 0.12, totalW, 1.5);
+    for (let i = 0; i < count; i++) {
+      drawDigit(stepDigits[i], startX + i * (dW + dGap), startY, dW, dH, 0.22, ink, ink, shadow, false);
+    }
+  }
+
   const [c1, c2] = DOW_MAP[dow];
-  const wdW = innerW * 0.088, wdH = topRowH * 0.92, wdGap = innerW * 0.022;
-  drawFourteenSegChar(c1, innerX + innerW * 0.40, topRowY + topRowH * 0.04, wdW, wdH, ink, ghost, shadow, state.ghost);
-  drawFourteenSegChar(c2, innerX + innerW * 0.40 + wdW + wdGap, topRowY + topRowH * 0.04, wdW, wdH, ink, ghost, shadow, state.ghost);
+  const wdW = state.stats ? innerW * 0.084 : innerW * 0.088;
+  const wdH = topRowH * 0.92, wdGap = innerW * 0.020;
+  const wdX = state.stats ? innerX + innerW * 0.465 : innerX + innerW * 0.40;
+  drawFourteenSegChar(c1, wdX, topRowY + topRowH * 0.04, wdW, wdH, ink, ghost, shadow, state.ghost);
+  drawFourteenSegChar(c2, wdX + wdW + wdGap, topRowY + topRowH * 0.04, wdW, wdH, ink, ghost, shadow, state.ghost);
 
   const dtW = innerW * 0.088, dtH = topRowH * 0.96, dtGap = innerW * 0.022;
   const dtOnesX = innerX + innerW - dtW;
@@ -465,8 +483,8 @@ function draw() {
     ctx.font = `600 ${Math.round(w * 0.034)}px -apple-system, sans-serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText("BAT 86%", w * 0.5, h * 0.068);
-    ctx.fillText("HR 64  ·  8420 STP", w * 0.5, h * 0.928);
+    ctx.fillText("SUN 24°", w * 0.5, h * 0.078);
+    ctx.fillText("HR 64  ·  BAT 86%", w * 0.5, h * 0.922);
   }
 }
 
@@ -512,7 +530,7 @@ document.getElementById("btnGhost").addEventListener("click", (e) => {
 document.getElementById("btnStats").addEventListener("click", (e) => {
   state.stats = !state.stats;
   e.target.classList.toggle("active", state.stats);
-  e.target.textContent = state.stats ? "Garmin 數據: 開" : "Garmin 數據: 關";
+  e.target.textContent = state.stats ? "步數/天氣/心率: 開" : "步數/天氣/心率: 關";
   draw();
 });
 
